@@ -101,7 +101,7 @@ class AuthTest extends TestCase
         $response->assertNoContent();
         
         $this->app['auth']->forgetGuards();
-        $protected = $this->withHeader('Authorization', 'Bearer' . $token)
+        $protected = $this->withHeader('Authorization', 'Bearer ' . $token)
             ->getJson('/api/user');
 
         $protected->assertStatus(401);
