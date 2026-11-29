@@ -6,7 +6,6 @@ use App\Models\Task;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
-use App\Http\Resources\TaskResource;
 
 class TaskController extends Controller
 {
@@ -31,7 +30,7 @@ class TaskController extends Controller
      */
     public function store(StoreTaskRequest $request)
     {
-        //
+        return Task::create($request->validated())->toResource();
     }
 
     /**
