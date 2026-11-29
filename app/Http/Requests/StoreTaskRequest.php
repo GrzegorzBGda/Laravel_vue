@@ -23,8 +23,7 @@ class StoreTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'is_completed' => ['required', 'boolean'],
+            'name' => ['required', 'string', 'max:255']
         ];
     }
 }

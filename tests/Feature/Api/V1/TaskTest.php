@@ -3,7 +3,6 @@ namespace Tests\Feature\Api\V1;
 
 use App\Models\Task;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use PhpParser\Node\Expr\FuncCall;
 use Tests\TestCase;
 
 class TaskTest extends TestCase
@@ -76,7 +75,6 @@ class TaskTest extends TestCase
         //Arrange
         $data = [
             'name'         => '',
-            'is_completed' => null,
         ];
 
         //Act
@@ -84,7 +82,7 @@ class TaskTest extends TestCase
 
         //Assert
         $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['name', 'is_completed']);
+        $response->assertJsonValidationErrors(['name',]);
     }
 
     public function test_user_can_update_task(): void
@@ -92,8 +90,7 @@ class TaskTest extends TestCase
         //Arrange
         $task = Task::factory()->create();
         $data = [
-            'name'         => 'Updated Task',
-            'is_completed' => true,
+            'name'         => 'Updated Task'
         ];
 
         //Act
@@ -111,7 +108,6 @@ class TaskTest extends TestCase
         $task = Task::factory()->create();
         $data = [
             'name'         => '',
-            'is_completed' => null,
         ];
 
         //Act
@@ -119,7 +115,7 @@ class TaskTest extends TestCase
 
         //Assert
         $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['name', 'is_completed']);
+        $response->assertJsonValidationErrors(['name']);
     }
 
     public function test_user_can_toggle_task_completion(): void
