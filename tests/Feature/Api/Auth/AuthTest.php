@@ -69,7 +69,7 @@ class AuthTest extends TestCase
         //Arrange
         $payload = [
             'name'                  => '',
-            'email'                 => 'wrong-email',
+            'email'                 => 'wrong-email ',
             'password'              => 'short',
             'password_confirmation' => 'password',
         ];
@@ -85,5 +85,25 @@ class AuthTest extends TestCase
                 'email',
                 'password',
             ]);
+    }
+
+    public function test_user_cant_logout_and_token_is_revoked(): void
+    {
+        //Arrange
+        $user  = User::factory()->create();
+        $token = $user->createToken('laravel_api_token')->plainTextToken;
+
+        //Act
+        $response = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/auth/logout');
+
+        //Assert
+        $response->assertNoContent();
+        
+        $this->app['auth']->forgetGuards();
+        $protected = $this->withHeader('Authorization', 'Bearer' . $token)
+            ->getJson('/api/user');
+
+        $protected->assertStatus(401);
     }
 }
