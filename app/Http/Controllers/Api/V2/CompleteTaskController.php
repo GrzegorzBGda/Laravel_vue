@@ -1,9 +1,8 @@
 <?php
-
 namespace App\Http\Controllers\Api\V2;
 
-use App\Http\Requests\CompleteTaskRequest;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CompleteTaskRequest;
 use App\Models\Task;
 
 class CompleteTaskController extends Controller
@@ -13,7 +12,11 @@ class CompleteTaskController extends Controller
      */
     public function __invoke(CompleteTaskRequest $request, Task $task)
     {
-        $task->is_completed= $request->is_completed;
+        if ($request->user()->cannot('update', $task)) {
+            abort(403);
+        }
+
+        $task->is_completed = $request->is_completed;
         $task->save();
 
         return $task->toResource();

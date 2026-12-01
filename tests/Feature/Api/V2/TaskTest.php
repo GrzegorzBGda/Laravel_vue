@@ -101,7 +101,7 @@ class TaskTest extends TestCase
         //Arrange
         $user = User::factory()->create();
         $this->actingAs($user);
-        $task = Task::factory()->create();
+        $task = Task::factory()->create(['user_id' => $user->id]);
         $data = [
             'name' => 'Updated Task',
         ];
@@ -139,9 +139,10 @@ class TaskTest extends TestCase
         //Arrange
         $user = User::factory()->create();
         $this->actingAs($user);
-        $task = Task::factory()->create(
-            ['is_completed' => false]
-        );
+        $task = Task::factory()->create([
+            'user_id' => $user->id,
+            'is_completed' => false,
+        ]);
 
         //Act
         $response = $this->patchJson(
@@ -177,7 +178,7 @@ class TaskTest extends TestCase
         //Arrange
         $user = User::factory()->create();
         $this->actingAs($user);
-        $task = Task::factory()->create();
+        $task = Task::factory()->create(['user_id' => $user->id]);
 
         //Act
         $response = $this->deleteJson('/api/v2/tasks/' . $task->id);
