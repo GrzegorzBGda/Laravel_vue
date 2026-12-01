@@ -13,7 +13,10 @@ class TaskController extends Controller
      */
     public function index()
     {
-        return request()->user()->tasks()->toResourceCollection();
+        return request()->user()
+            ->tasks()
+            ->get()
+            ->toResourceCollection();
     }
 
     /**
@@ -22,8 +25,8 @@ class TaskController extends Controller
     public function store(StoreTaskRequest $request)
     {
         $task = $request->user()->tasks()->create($request->validated());
-        return $task->toResource(); 
-        }
+        return $task->toResource();
+    }
 
     /**
      * Display the specified resource.

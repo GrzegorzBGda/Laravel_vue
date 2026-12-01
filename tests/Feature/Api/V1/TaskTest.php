@@ -9,7 +9,7 @@ class TaskTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_can_get_list_of_tasks()
+    public function test_guest_can_get_list_of_tasks()
     {
         //Arrange
         Task::factory()->count(5)->create();
@@ -27,7 +27,7 @@ class TaskTest extends TestCase
         ]);
     }
 
-    public function test_user_can_get_single_task(): void
+    public function test_guest_can_get_single_task(): void
     {
         //Arrange
         $task = Task::factory()->create();
@@ -50,7 +50,7 @@ class TaskTest extends TestCase
         ]);
     }
 
-    public function test_user_can_create_a_task(): void
+    public function test_guest_can_create_a_task(): void
     {
 
         //Arrange
@@ -70,11 +70,11 @@ class TaskTest extends TestCase
         $this->assertDatabaseHas('tasks', $data);
     }
 
-    public function test_user_cannot_create_invalid_task(): void
+    public function test_guest_cannot_create_invalid_task(): void
     {
         //Arrange
         $data = [
-            'name'         => '',
+            'name' => '',
         ];
 
         //Act
@@ -82,15 +82,15 @@ class TaskTest extends TestCase
 
         //Assert
         $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['name',]);
+        $response->assertJsonValidationErrors(['name']);
     }
 
-    public function test_user_can_update_task(): void
+    public function test_guest_can_update_task(): void
     {
         //Arrange
         $task = Task::factory()->create();
         $data = [
-            'name'         => 'Updated Task'
+            'name' => 'Updated Task',
         ];
 
         //Act
@@ -102,12 +102,12 @@ class TaskTest extends TestCase
 
     }
 
-    public function test_user_cannot_update_task_with_invalid_data(): void
+    public function test_guest_cannot_update_task_with_invalid_data(): void
     {
         //Arrange
         $task = Task::factory()->create();
         $data = [
-            'name'         => '',
+            'name' => '',
         ];
 
         //Act
@@ -118,7 +118,7 @@ class TaskTest extends TestCase
         $response->assertJsonValidationErrors(['name']);
     }
 
-    public function test_user_can_toggle_task_completion(): void
+    public function test_guest_can_toggle_task_completion(): void
     {
 
         //Arrange
@@ -137,12 +137,11 @@ class TaskTest extends TestCase
         $response->assertJsonFragment(['is_completed' => true]);
     }
 
-
-    public function test_user_cannot_toggle_completed_with_invalid_data(): void 
+    public function test_guest_cannot_toggle_completed_with_invalid_data(): void
     {
         //Arrange
         $task = Task::factory()->create();
-        
+
         //Act
         $response = $this->patchJson(
             '/api/v1/tasks/' . $task->id . '/complete',
@@ -153,8 +152,8 @@ class TaskTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['is_completed']);
     }
-    
-    public function test_user_can_delete_task(): void
+
+    public function test_guest_can_delete_task(): void
     {
         //Arrange
         $task = Task::factory()->create();
