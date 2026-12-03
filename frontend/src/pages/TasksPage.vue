@@ -16,12 +16,22 @@
                 </div>
                 <!-- List of uncompleted tasks -->
                 <Tasks :tasks="uncompletedtasks" />
-                
+
                 <!-- Show toggle button for completed tasks -->
-                
-                
+                <div class="task-completed-toggle text-center mt-3" v-show="showToggleCompletedBtn">
+                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                        @click="showCompletedTasks = !showCompletedTasks">
+                        <span v-if="!showCompletedTasks">
+                            Show completed tasks
+                        </span>
+                        <span v-else>
+                            Hide completed tasks
+                        </span>
+                    </button>
+                </div>
+
                 <!-- List of completed tasks -->
-                <Tasks :tasks="completedtasks" />
+                <Tasks :tasks="completedtasks" :show="completedTasksIsVisible && showCompletedTasks" />
             </div>
         </div>
     </main>
@@ -42,4 +52,11 @@ onMounted(async () => {
 
 const uncompletedtasks = computed(() => tasks.value.filter(task => !task.is_completed));
 const completedtasks = computed(() => tasks.value.filter(task => task.is_completed));
+const showToggleCompletedBtn = computed(
+    () => uncompletedtasks.value.length > 0 && completedtasks.value.length > 0
+);
+const completedTasksIsVisible = computed(
+    () => uncompletedtasks.value.length === 0 || completedtasks.value.length > 0
+);
+const showCompletedTasks = ref(false);
 </script>

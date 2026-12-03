@@ -1,5 +1,5 @@
 <template>
-    <div class="card task-list" v-if="tasks.length">
+    <div class="card task-list" v-if="tasks.length && show">
         <ul class="list-group list-group-flush">
             <Task v-for="task in tasks" :key="task.id" :task="task" />
         </ul>
@@ -13,6 +13,10 @@ import { defineProps } from 'vue';
 defineProps({
     tasks: {
         type: Array
+    },
+    show: {
+        type: Boolean,
+        default: true
     }
 });
 </script>
