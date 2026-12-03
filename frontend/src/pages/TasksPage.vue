@@ -14,21 +14,23 @@
                         aria-label="New task. Press Enter to save." autocomplete="off" enterkeyhint="done" />
                     <kbd class="task-add-hint" aria-hidden="true">Enter</kbd>
                 </div>
-                <!-- List of tasks -->
-                <div class="card task-list">
-                    <ul class="list-group list-group-flush">
-                        <Task v-for="task in tasks" :key="task.id" :task="task" />
-                    </ul>
-                </div>
+                <!-- List of uncompleted tasks -->
+                <Tasks :tasks="uncompletedtasks" />
+                
+                <!-- Show toggle button for completed tasks -->
+                
+                
+                <!-- List of completed tasks -->
+                <Tasks :tasks="completedtasks" />
             </div>
         </div>
     </main>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import { allTasks } from '@/http/task-api';
-import Task from '@/components/tasks/Task.vue';
+import Tasks from '@/components/tasks/Tasks.vue';
 
 const tasks = ref([]);
 
@@ -36,4 +38,8 @@ onMounted(async () => {
     const { data } = await allTasks();
     tasks.value = data.data;
 });
+
+
+const uncompletedtasks = computed(() => tasks.value.filter(task => !task.is_completed));
+const completedtasks = computed(() => tasks.value.filter(task => task.is_completed));
 </script>
