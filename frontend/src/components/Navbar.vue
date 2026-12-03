@@ -51,12 +51,24 @@ onUnmounted(() => {
 <template>
     <nav
         ref="nav"
-        class="navbar navbar-expand-lg navbar-light bg-light border-bottom app-nav"
+        class="navbar navbar-expand-lg navbar-light app-nav"
     >
-        <div class="container py-2">
+        <div class="container">
             <a href="#" class="navbar-brand" @click="close">
-                <span>Toedoe</span>
-                <strong>List</strong>
+                <span class="brand-mark" aria-hidden="true">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        fill="currentColor"
+                        viewBox="0 0 16 16"
+                    >
+                        <path
+                            d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"
+                        />
+                    </svg>
+                </span>
+                <span class="brand-name"><span>Toedoe</span><strong>List</strong></span>
             </a>
             <button
                 class="navbar-toggler"
@@ -81,7 +93,13 @@ onUnmounted(() => {
             >
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a href="#" class="nav-link" @click="close">Tasks</a>
+                        <a
+                            href="#"
+                            class="nav-link active"
+                            aria-current="page"
+                            @click="close"
+                            >Tasks</a
+                        >
                     </li>
                     <li class="nav-item">
                         <a href="#" class="nav-link" @click="close">Summary</a>
@@ -94,7 +112,7 @@ onUnmounted(() => {
                         >
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="btn btn-danger" @click="close">Register</a>
+                        <a href="#" class="btn btn-primary" @click="close">Register</a>
                     </li>
                     <li class="nav-item">
                         <a href="#" class="btn btn-outline-secondary" @click="close"
@@ -108,18 +126,95 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.app-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    flex: none;
+    background: var(--app-surface);
+    border-bottom: 1px solid var(--app-border);
+}
+
+.app-nav .container {
+    min-height: 44px;
+}
+
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-right: 1.25rem;
+    padding: 0;
+    color: var(--app-text);
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+    border-radius: 8px;
+}
+
+.navbar-brand strong {
+    font-weight: 700;
+}
+
+.navbar-brand:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    color: #fff;
+    background: var(--app-accent);
+    border-radius: 8px;
+}
+
+.app-nav .navbar-nav .nav-link {
+    padding: 0.4rem 0.75rem;
+    color: var(--app-muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition:
+        color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.app-nav .navbar-nav .nav-link:hover {
+    color: var(--app-text);
+    background: var(--app-hover);
+}
+
+.app-nav .navbar-nav .nav-link:focus-visible {
+    color: var(--app-text);
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+.app-nav .navbar-nav .nav-link.active {
+    color: var(--app-text);
+    background: var(--app-hover);
+}
+
 .navbar-toggler {
     width: 44px;
     height: 44px;
     padding: 0;
+    border-color: var(--app-border);
     border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
+.navbar-toggler:focus {
+    box-shadow: none;
+}
+
 .navbar-toggler:focus-visible {
-    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.35);
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
 }
 
 .toggler-bars {
@@ -135,7 +230,7 @@ onUnmounted(() => {
     width: 100%;
     height: 2px;
     border-radius: 1px;
-    background: #212529;
+    background: var(--app-text);
     transition:
         transform 0.2s ease,
         opacity 0.2s ease,
@@ -173,11 +268,6 @@ onUnmounted(() => {
 }
 
 @media (max-width: 991.98px) {
-    .app-nav {
-        position: relative;
-        z-index: 1030;
-    }
-
     .app-nav .container {
         position: relative;
     }
@@ -188,14 +278,14 @@ onUnmounted(() => {
         align-items: stretch;
         gap: 0.15rem;
         position: absolute;
-        top: calc(100% - 0.15rem);
+        top: calc(100% + 0.4rem);
         left: auto;
         right: 0.75rem;
         width: 12.5rem;
         z-index: 30;
         margin: 0;
         padding: 0 0.25rem;
-        background: #fff;
+        background: var(--app-surface);
         border: 1px solid transparent;
         border-radius: 10px;
         box-shadow: none;
@@ -215,7 +305,7 @@ onUnmounted(() => {
         max-height: 320px;
         opacity: 1;
         padding: 0.45rem;
-        border-color: #e5e7eb;
+        border-color: var(--app-border);
         box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
         pointer-events: auto;
         transform: translateY(0);
@@ -229,23 +319,15 @@ onUnmounted(() => {
     .app-nav .navbar-nav .nav-link {
         min-height: 0;
         padding: 0.45rem 0.65rem;
-        border-radius: 8px;
-        color: #111827;
+        color: var(--app-text);
         font-size: 0.9rem;
-        font-weight: 500;
         line-height: 1.3;
-    }
-
-    .app-nav .navbar-nav .nav-link:hover,
-    .app-nav .navbar-nav .nav-link:focus-visible {
-        background: #f3f4f6;
-        color: #111827;
     }
 
     .nav-auth {
         margin: 0.25rem 0 0;
         padding-top: 0.4rem;
-        border-top: 1px solid #e5e7eb;
+        border-top: 1px solid var(--app-border);
         gap: 0.35rem;
     }
 
@@ -275,6 +357,10 @@ onUnmounted(() => {
     .navbar-collapse {
         display: flex !important;
         align-items: center;
+    }
+
+    .navbar-nav {
+        gap: 0.25rem;
     }
 }
 </style>

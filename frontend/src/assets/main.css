@@ -1,24 +1,264 @@
+:root {
+    --app-bg: #f4f5f7;
+    --app-surface: #ffffff;
+    --app-text: #111827;
+    --app-muted: #5f6877;
+    --app-border: #e5e7eb;
+    --app-border-strong: #d1d5db;
+    --app-hover: #f3f4f6;
+    --app-accent: #0f766e;
+    --app-accent-hover: #115e59;
+    --app-accent-ring: rgba(15, 118, 110, 0.28);
+    --app-danger: #dc2626;
+    --app-danger-soft: #fef2f2;
+    --app-radius: 12px;
+    --app-radius-sm: 8px;
+    --app-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+/* Base */
+
+body {
+    background: var(--app-bg);
+    color: var(--app-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* Buttons */
+
+.btn {
+    border-radius: var(--app-radius-sm);
+    font-weight: 500;
+}
+
+.btn:focus,
+.btn:active:focus {
+    box-shadow: none;
+}
+
+.btn:focus-visible {
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: var(--app-accent);
+    border-color: var(--app-accent);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    color: #fff;
+    background-color: var(--app-accent-hover);
+    border-color: var(--app-accent-hover);
+}
+
+.btn-outline-secondary {
+    color: #374151;
+    background-color: var(--app-surface);
+    border-color: var(--app-border-strong);
+}
+
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus,
+.btn-outline-secondary:active {
+    color: var(--app-text);
+    background-color: var(--app-hover);
+    border-color: var(--app-border-strong);
+}
+
+/* Form controls */
+
+.form-control {
+    color: var(--app-text);
+    border-color: var(--app-border-strong);
+    border-radius: var(--app-radius-sm);
+}
+
+.form-control::placeholder {
+    color: var(--app-muted);
+}
+
+.form-control:focus {
+    border-color: var(--app-accent);
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+.form-check-input {
+    border-color: #9ca3af;
+}
+
+.form-check-input:checked {
+    background-color: var(--app-accent);
+    border-color: var(--app-accent);
+}
+
+.form-check-input:focus {
+    border-color: var(--app-accent);
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+/* Page layout */
+
+.page {
+    flex: 1 0 auto;
+    padding: 2rem 0 3rem;
+}
+
+.page-inner {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.page-title {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Add task */
+
+.task-add {
+    position: relative;
+}
+
+.task-add .form-control {
+    height: 3.25rem;
+    padding-left: 2.75rem;
+    padding-right: 4.75rem;
+    font-size: 1rem;
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+}
+
+.task-add .form-control:focus {
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+.task-add-icon {
+    position: absolute;
+    top: 50%;
+    left: 1rem;
+    transform: translateY(-50%);
+    color: var(--app-muted);
+    pointer-events: none;
+    transition: color 0.15s ease;
+}
+
+.task-add:focus-within .task-add-icon {
+    color: var(--app-accent);
+}
+
+.task-add-hint {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    padding: 0.15rem 0.45rem;
+    color: var(--app-muted);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.4;
+    background: #f9fafb;
+    border: 1px solid var(--app-border);
+    border-radius: 6px;
+    pointer-events: none;
+}
+
+/* Task list */
+
+.card.task-list {
+    margin-top: 0.75rem;
+    overflow: hidden;
+    background: var(--app-surface);
+    border-color: var(--app-border);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+}
+
+.list-group-item.task-item {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.375rem 0.5rem 0.375rem 0.375rem;
+    color: var(--app-text);
+    border-color: var(--app-border);
+    transition: background-color 0.15s ease;
+}
+
+.list-group-item.task-item:hover {
+    background-color: #fafafa;
+}
+
+.task-check-hit {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.form-check-input.task-check {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
 .form-check-input.completed {
     filter: none;
     opacity: 0.5;
 }
 
-.completed {
-    color: #9ca3af;
+.task-body {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0 0.5rem 0 0.125rem;
+}
+
+.task-title {
+    min-width: 0;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.completed,
+.task-item:has(.task-check:checked) .task-title {
+    color: var(--app-muted);
     text-decoration: line-through;
 }
 
 .task-date {
-    color: #6b7280;
-    font-size: 11px;
-    padding: 0 2px;
+    flex: none;
+    color: var(--app-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .editable-task {
     width: 100%;
     background-color: transparent;
     border: 0;
-    /* outline: 0; */
     padding: 0;
     margin: 0;
 }
@@ -28,32 +268,66 @@
 }
 
 .edit-item input[type="text"] {
-    color: #999;
-}
-
-.list-group-item:hover .task-actions {
-    visibility: visible;
-    opacity: 1;
+    color: var(--app-muted);
 }
 
 .task-actions {
-    position: absolute;
-    top: 50%;
-    right: 130px;
-    transform: translateY(-50%);
-    visibility: hidden;
-    opacity: 0;
-    transition:
-        visibility 0.2s,
-        opacity 0.3s linear;
+    display: flex;
+    flex: none;
+    gap: 0.125rem;
 }
 
-.btn-circle {
-    width: 30px;
-    height: 30px;
-    padding: 6px 0px;
-    border-radius: 15px;
-    text-align: center;
-    font-size: 10px;
-    line-height: 1.42857;
+.task-actions .btn-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--app-muted);
+    line-height: 1;
+    background-color: transparent;
+    border-color: transparent;
+    border-radius: 50%;
+}
+
+.task-actions .btn-outline-secondary:hover,
+.task-actions .btn-outline-secondary:focus-visible {
+    color: var(--app-text);
+    background-color: #e5e7eb;
+    border-color: transparent;
+}
+
+.task-actions .btn-outline-danger:hover,
+.task-actions .btn-outline-danger:focus-visible {
+    color: var(--app-danger);
+    background-color: var(--app-danger-soft);
+    border-color: transparent;
+}
+
+@media (pointer: coarse) {
+    .task-actions .btn-circle {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .page {
+        padding: 1.25rem 0 2rem;
+    }
+
+    .task-body {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.1rem;
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition-duration: 0.01ms !important;
+    }
 }
