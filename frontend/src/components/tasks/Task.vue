@@ -6,10 +6,13 @@
         </label>
         <div class="task-body">
             <div class="relative" v-if="isEdit">
-                <input class="editable-task" type="text" 
-                @keyup.esc="isEdit = false" v-focus
-                @keyup.enter="updatedTask" 
-            />
+                <input class="editable-task" 
+                    type="text" 
+                    v-focus
+                    @keyup.esc="undo" 
+                    @keyup.enter="updatedTask" 
+                    v-model="editingTask"
+                />
             </div>
             <span v-else class="task-title" :class="completedClass" @dblclick="$event => isEdit = true"
                 title="Double click the text to edit or remove">
@@ -37,6 +40,8 @@ const props = defineProps({
 const emit = defineEmits(['updated', 'removed']);
 
 const isEdit = ref(false);
+const editingTask = ref(props.task.name);
+
 const completedClass = computed(() => props.task.is_completed ? "completed" : "");
 
 const vFocus = {
@@ -48,5 +53,10 @@ const updatedTask = event => {
     isEdit.value = false;
 
     emit('updated', updatedTask);
+}
+
+const undo = () => {
+    isEdit.value = false;
+    editingTask.value = props.task.name;
 }
 </script>
