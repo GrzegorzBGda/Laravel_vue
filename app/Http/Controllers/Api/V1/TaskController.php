@@ -14,7 +14,7 @@ class TaskController extends Controller
      */
     public function index()
     {
-        return Task::all()->toResourceCollection();
+        return Task::query()->orderByDesc('id')->get()->toResourceCollection();
     }
 
     /**
