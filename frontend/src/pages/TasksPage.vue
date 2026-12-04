@@ -8,7 +8,10 @@
                 <NewTask @added="handleAddedTask" />
 
                 <!-- List of uncompleted tasks -->
-                <Tasks :tasks="uncompletedtasks" @updated="handleUpdatedTask" />
+                <Tasks :tasks="uncompletedtasks" 
+                    @updated="handleUpdatedTask" 
+                    @completed="handleCompletedTask" 
+                />
 
                 <!-- Show toggle button for completed tasks -->
                 <div class="task-completed-toggle text-center mt-3" v-show="showToggleCompletedBtn">
@@ -24,7 +27,12 @@
                 </div>
 
                 <!-- List of completed tasks -->
-                <Tasks :tasks="completedtasks" :show="completedTasksIsVisible && showCompletedTasks" @updated="handleUpdatedTask" />
+                <Tasks 
+                    :tasks="completedtasks" 
+                    :show="completedTasksIsVisible && showCompletedTasks"
+                    @updated="handleUpdatedTask" 
+                    @completed="handleCompletedTask" 
+                />
             </div>
         </div>
     </main>
@@ -32,7 +40,7 @@
 
 <script setup>
 import { onMounted, ref, computed } from 'vue';
-import { allTasks, createTask, updateTask } from '@/http/task-api';
+import { allTasks, createTask, updateTask, completeTask } from '@/http/task-api';
 import Tasks from '@/components/tasks/Tasks.vue';
 import NewTask from '@/components/tasks/NewTask.vue';
 
@@ -66,6 +74,16 @@ const handleUpdatedTask = async (task) => {
 
     const currentTask = tasks.value.find(item => item.id === task.id);
     currentTask.name = updatedTask.data.name;
+    currentTask.updated_at = updatedTask.data.updated_at;
+}
+
+const handleCompletedTask = async (task) => {
+    const { data: updatedTask } = await completeTask(task.id, {
+        is_completed: task.is_completed,
+    });
+
+    const currentTask = tasks.value.find(item => item.id === task.id);
+    currentTask.is_completed = updatedTask.data.is_completed;
     currentTask.updated_at = updatedTask.data.updated_at;
 }
 </script>

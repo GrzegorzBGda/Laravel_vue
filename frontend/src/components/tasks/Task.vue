@@ -1,8 +1,13 @@
 <template>
     <li class="list-group-item task-item">
         <label class="task-check-hit">
-            <input class="form-check-input task-check" :class="completedClass" :checked="task.is_completed"
-                type="checkbox" aria-label="Mark task as completed" />
+            <input class="form-check-input task-check" 
+                type="checkbox" 
+                aria-label="Mark task as completed" 
+                :class="completedClass" 
+                :checked="task.is_completed"
+                @change="markTaskAsCompleted"
+            />
         </label>
         <div class="task-body">
             <div class="relative" v-if="isEdit">
@@ -37,7 +42,7 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['updated', 'removed']);
+const emit = defineEmits(['updated', 'completed', 'removed']);
 
 const isEdit = ref(false);
 const editingTask = ref(props.task.name);
@@ -53,6 +58,12 @@ const updatedTask = event => {
     isEdit.value = false;
 
     emit('updated', updatedTask);
+}
+
+const markTaskAsCompleted = event => {
+    const updatedTask = { ...props.task, is_completed: !props.task.is_completed };
+    
+    emit('completed', updatedTask);
 }
 
 const undo = () => {
