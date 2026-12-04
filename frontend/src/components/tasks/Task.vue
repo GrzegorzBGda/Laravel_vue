@@ -26,7 +26,11 @@
             <span v-if="!isEdit" class="task-date">{{ task.updated_at }}</span>
         </div>
 
-        <TaskActions @edit="isEdit = true" v-show="!isEdit" />
+        <TaskActions 
+            v-show="!isEdit" 
+            @edit="$event =>isEdit = true" 
+            @remove="removeTask" 
+        />
 
     </li>
 </template>
@@ -64,6 +68,12 @@ const markTaskAsCompleted = event => {
     const updatedTask = { ...props.task, is_completed: !props.task.is_completed };
     
     emit('completed', updatedTask);
+}
+
+const removeTask = () => {
+    if (confirm('Are you sure you want to delete this task?')) {
+        emit('removed', props.task);
+    }
 }
 
 const undo = () => {
