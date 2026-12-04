@@ -1,33 +1,31 @@
 <template>
     <li class="list-group-item task-item">
         <label class="task-check-hit">
-            <input class="form-check-input task-check" :class="completedClass" :checked="task.is_completed"  type="checkbox" aria-label="Mark task as completed" />
+            <input class="form-check-input task-check" :class="completedClass" :checked="task.is_completed"
+                type="checkbox" aria-label="Mark task as completed" />
         </label>
         <div class="task-body">
-            <!-- <div class="relative">
-                                    <input class="editable-task" type="text" />
-                                </div> -->
-            <span class="task-title" :class="completedClass" title="Double click the text to edit or remove">
+            <div class="relative" v-if="isEdit">
+                <input class="editable-task" type="text" 
+                @keyup.esc="isEdit = false" v-focus
+                @keyup.enter="updatedTask" 
+            />
+            </div>
+            <span v-else class="task-title" :class="completedClass" @dblclick="$event => isEdit = true"
+                title="Double click the text to edit or remove">
                 {{ task.name }}
             </span>
-            <span class="task-date">03 Dec 10:00</span>
+            <span v-if="!isEdit" class="task-date">{{ task.updated_at }}</span>
         </div>
-        <div class="task-actions">
-            <button type="button" class="btn btn-sm btn-circle btn-outline-secondary" aria-label="Edit task"
-                title="Edit">
-                <IconPencil />
-            </button>
-            <button type="button" class="btn btn-sm btn-circle btn-outline-danger" aria-label="Delete task"
-                title="Delete">
-                <IconTrash />
-            </button>
-        </div>
+
+        <TaskActions @edit="isEdit = true" v-show="!isEdit" />
+
     </li>
 </template>
 <script setup>
-import { defineProps, computed } from 'vue';
-import IconPencil from '@/components/icons/IconPencil.vue';
-import IconTrash from '@/components/icons/IconTrash.vue';
+import { defineProps, computed, ref } from 'vue';
+import TaskActions from '@/components/tasks/TaskActions.vue';
+import { updateTask } from '@/http/task-api';
 
 const props = defineProps({
     task: {
@@ -36,6 +34,19 @@ const props = defineProps({
     }
 });
 
+const emit = defineEmits(['updated', 'removed']);
+
+const isEdit = ref(false);
 const completedClass = computed(() => props.task.is_completed ? "completed" : "");
 
+const vFocus = {
+    mounted: (el) => el.focus()
+};
+
+const updatedTask = event => {
+    const updatedTask = { ...props.task, name: event.target.value };
+    isEdit.value = false;
+
+    emit('updated', updatedTask);
+}
 </script>

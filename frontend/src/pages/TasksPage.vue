@@ -3,12 +3,12 @@
         <div class="container">
             <div class="page-inner">
                 <h1 class="page-title">Tasks</h1>
-                
+
                 <!-- Add new Task -->
                 <NewTask @added="handleAddedTask" />
-                
+
                 <!-- List of uncompleted tasks -->
-                <Tasks :tasks="uncompletedtasks" />
+                <Tasks :tasks="uncompletedtasks" @updated="handleUpdatedTask" />
 
                 <!-- Show toggle button for completed tasks -->
                 <div class="task-completed-toggle text-center mt-3" v-show="showToggleCompletedBtn">
@@ -24,7 +24,7 @@
                 </div>
 
                 <!-- List of completed tasks -->
-                <Tasks :tasks="completedtasks" :show="completedTasksIsVisible && showCompletedTasks" />
+                <Tasks :tasks="completedtasks" :show="completedTasksIsVisible && showCompletedTasks" @updated="handleUpdatedTask" />
             </div>
         </div>
     </main>
@@ -32,7 +32,7 @@
 
 <script setup>
 import { onMounted, ref, computed } from 'vue';
-import { allTasks, createTask } from '@/http/task-api';
+import { allTasks, createTask, updateTask } from '@/http/task-api';
 import Tasks from '@/components/tasks/Tasks.vue';
 import NewTask from '@/components/tasks/NewTask.vue';
 
@@ -55,7 +55,17 @@ const completedTasksIsVisible = computed(
 const showCompletedTasks = ref(false);
 
 const handleAddedTask = async (newTask) => {
-   const { data: createdTask } = await createTask(newTask);
-   tasks.value.unshift(createdTask.data);
+    const { data: createdTask } = await createTask(newTask);
+    tasks.value.unshift(createdTask.data);
 };
+
+const handleUpdatedTask = async (task) => {
+    const { data: updatedTask } = await updateTask(task.id, {
+        name: task.name,
+    });
+
+    const currentTask = tasks.value.find(item => item.id === task.id);
+    currentTask.name = updatedTask.data.name;
+    currentTask.updated_at = updatedTask.data.updated_at;
+}
 </script>

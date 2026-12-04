@@ -1,7 +1,7 @@
 <template>
     <div class="card task-list" v-if="tasks.length && show">
         <ul class="list-group list-group-flush">
-            <Task v-for="task in tasks" :key="task.id" :task="task" />
+            <Task v-for="task in tasks" :key="task.id" :task="task" @updated="$emit('updated', $event)" />
         </ul>
     </div>
 </template>
