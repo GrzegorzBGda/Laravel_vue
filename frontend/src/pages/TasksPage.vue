@@ -15,17 +15,11 @@
                 />
 
                 <!-- Show toggle button for completed tasks -->
-                <div class="task-completed-toggle text-center mt-3" v-show="showToggleCompletedBtn">
-                    <button type="button" class="btn btn-sm btn-outline-secondary"
-                        @click="showCompletedTasks = !showCompletedTasks">
-                        <span v-if="!showCompletedTasks">
-                            Show completed tasks
-                        </span>
-                        <span v-else>
-                            Hide completed tasks
-                        </span>
-                    </button>
-                </div>
+                <TaskToggleButton 
+                    :showToggleCompletedBtn="showToggleCompletedBtn" 
+                    :showCompletedTasks="showCompletedTasks"
+                    @showCompletedTasksClicked="showCompletedTasks = !showCompletedTasks"
+                />
 
                 <!-- List of completed tasks -->
                 <Tasks 
@@ -45,6 +39,7 @@ import { onMounted, ref, computed } from 'vue';
 import { allTasks, createTask, updateTask, completeTask, removeTask } from '@/http/task-api';
 import Tasks from '@/components/tasks/Tasks.vue';
 import NewTask from '@/components/tasks/NewTask.vue';
+import TaskToggleButton from '@/components/tasks/TaskToggleButton.vue';
 
 const tasks = ref([]);
 
