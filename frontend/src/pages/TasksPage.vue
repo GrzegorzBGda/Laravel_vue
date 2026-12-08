@@ -8,7 +8,7 @@
                 <NewTask @added="handleAddedTask" />
 
                 <!-- List of uncompleted tasks -->
-                <Tasks :tasks="uncompletedtasks" 
+                <Tasks :tasks="uncompletedTasks" 
                     @updated="handleUpdatedTask" 
                     @completed="handleCompletedTask"
                     @removed="handleRemovedTask" 
@@ -23,7 +23,7 @@
 
                 <!-- List of completed tasks -->
                 <Tasks 
-                    :tasks="completedtasks" 
+                    :tasks="completedTasks" 
                     :show="completedTasksIsVisible && showCompletedTasks"
                     @updated="handleUpdatedTask" 
                     @completed="handleCompletedTask" 
@@ -45,18 +45,17 @@ import TaskToggleButton from '@/components/tasks/TaskToggleButton.vue';
 
 const store = useTaskStore();
 const { fetchAllTasks } = store;
-const { uncompletedtasks, completedtasks } = storeToRefs(store);
-const { tasks } = storeToRefs(store);
+const { uncompletedTasks, completedTasks, tasks } = storeToRefs(store);
 
 onMounted(async () => {
     await fetchAllTasks();
 });
 
 const showToggleCompletedBtn = computed(
-    () => uncompletedtasks.value.length > 0 && completedtasks.value.length > 0
+    () => uncompletedTasks.value.length > 0 && completedTasks.value.length > 0
 );
 const completedTasksIsVisible = computed(
-    () => uncompletedtasks.value.length === 0 || completedtasks.value.length > 0
+    () => uncompletedTasks.value.length === 0 || completedTasks.value.length > 0
 );
 const showCompletedTasks = ref(false);
 
