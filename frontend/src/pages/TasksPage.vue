@@ -36,21 +36,22 @@
 
 <script setup>
 import { onMounted, ref, computed } from 'vue';
-import { allTasks, createTask, updateTask, completeTask, removeTask } from '@/http/task-api';
+import { useTaskStore } from '@/stores/task.js';
+import { storeToRefs } from 'pinia';
+import { createTask, updateTask, completeTask, removeTask } from '@/http/task-api';
 import Tasks from '@/components/tasks/Tasks.vue';
 import NewTask from '@/components/tasks/NewTask.vue';
 import TaskToggleButton from '@/components/tasks/TaskToggleButton.vue';
 
-const tasks = ref([]);
+const store = useTaskStore();
+const { fetchAllTasks } = store;
+const { uncompletedtasks, completedtasks } = storeToRefs(store);
+const { tasks } = storeToRefs(store);
 
 onMounted(async () => {
-    const { data } = await allTasks();
-    tasks.value = data.data;
+    await fetchAllTasks();
 });
 
-
-const uncompletedtasks = computed(() => tasks.value.filter(task => !task.is_completed));
-const completedtasks = computed(() => tasks.value.filter(task => task.is_completed));
 const showToggleCompletedBtn = computed(
     () => uncompletedtasks.value.length > 0 && completedtasks.value.length > 0
 );
