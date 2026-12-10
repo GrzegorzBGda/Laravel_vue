@@ -49,57 +49,32 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <nav
-        ref="nav"
-        class="navbar navbar-expand-lg navbar-light app-nav"
-    >
+    <nav ref="nav" class="navbar navbar-expand-lg navbar-light app-nav">
         <div class="container">
-            <a href="#" class="navbar-brand" @click="close">
+            <router-link :to="{ name: 'tasks' }" class="navbar-brand" @click="close">
                 <span class="brand-mark" aria-hidden="true">
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        fill="currentColor"
-                        viewBox="0 0 16 16"
-                    >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        viewBox="0 0 16 16">
                         <path
-                            d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"
-                        />
+                            d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z" />
                     </svg>
                 </span>
                 <span class="brand-name"><span>Toedoe</span><strong>List</strong></span>
-            </a>
-            <button
-                class="navbar-toggler"
-                :class="{ 'is-open': open }"
-                type="button"
-                :aria-expanded="open ? 'true' : 'false'"
-                aria-controls="navbarNav"
-                :aria-label="open ? 'Close menu' : 'Open menu'"
-                @click="toggle"
-            >
+            </router-link>
+            <button class="navbar-toggler" :class="{ 'is-open': open }" type="button"
+                :aria-expanded="open ? 'true' : 'false'" aria-controls="navbarNav"
+                :aria-label="open ? 'Close menu' : 'Open menu'" @click="toggle">
                 <span class="toggler-bars" aria-hidden="true">
                     <span></span>
                     <span></span>
                     <span></span>
                 </span>
             </button>
-            <div
-                id="navbarNav"
-                class="navbar-collapse"
-                :class="{ show: open }"
-                :inert="isMobile && !open"
-            >
+            <div id="navbarNav" class="navbar-collapse" :class="{ show: open }" :inert="isMobile && !open">
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a
-                            href="#"
-                            class="nav-link active"
-                            aria-current="page"
-                            @click="close"
-                            >Tasks</a
-                        >
+                        <router-link :to="{ name: 'tasks' }" class="nav-link" active-class="active"
+                            @click="close">Tasks</router-link>
                     </li>
                     <li class="nav-item">
                         <a href="#" class="nav-link" @click="close">Summary</a>
@@ -107,17 +82,15 @@ onUnmounted(() => {
                 </ul>
                 <ul class="navbar-nav nav-auth ms-auto">
                     <li class="nav-item">
-                        <a href="#" class="btn btn-outline-secondary" @click="close"
-                            >Login</a
-                        >
+                        <router-link :to="{ name: 'login' }" class="btn btn-outline-secondary"
+                            @click="close">Login</router-link>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="btn btn-primary" @click="close">Register</a>
+                        <router-link :to="{ name: 'register' }" class="btn btn-primary"
+                            @click="close">Register</router-link>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="btn btn-outline-secondary" @click="close"
-                            >Logout</a
-                        >
+                        <a href="#" class="btn btn-outline-secondary" @click="close">Logout</a>
                     </li>
                 </ul>
             </div>
