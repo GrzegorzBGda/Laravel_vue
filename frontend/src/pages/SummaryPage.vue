@@ -1,3 +1,9 @@
 <template>
-    <h1>Summary</h1>
+        <main class="page">
+        <div class="container">
+            <div class="page-inner">
+                <h1 class="page-title">Summary</h1>
+            </div>
+        </div>
+    </main>
 </template>
