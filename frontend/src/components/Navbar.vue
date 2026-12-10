@@ -1,10 +1,21 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
+import { useRouter } from "vue-router";
+import { useAuthStore } from "../stores/auth";
 
 const open = ref(false)
 const nav = ref(null)
 const isMobile = ref(false)
 let mobileQuery
+
+const router = useRouter()
+const store = useAuthStore()
+
+const logout = async () => {
+    await store.handleLogout()
+    close()
+    router.push({ name: 'login' })
+}
 
 function syncViewport() {
     isMobile.value = mobileQuery.matches
@@ -46,6 +57,8 @@ onUnmounted(() => {
     document.removeEventListener('keydown', onKeydown)
     document.removeEventListener('pointerdown', onPointerDown)
 })
+
+
 </script>
 
 <template>
@@ -72,26 +85,33 @@ onUnmounted(() => {
             </button>
             <div id="navbarNav" class="navbar-collapse" :class="{ show: open }" :inert="isMobile && !open">
                 <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <router-link :to="{ name: 'tasks' }" class="nav-link" active-class="active"
-                            @click="close">Tasks</router-link>
-                    </li>
-                    <li class="nav-item">
-                        <router-link :to="{ name: 'summary' }" href="#" class="nav-link" @click="close">Summary</router-link>
-                    </li>
+                    <template v-if="store.isLoggedIn">
+                        <li class="nav-item">
+                            <router-link :to="{ name: 'tasks' }" class="nav-link" active-class="active"
+                                @click="close">Tasks</router-link>
+                        </li>
+                        <li class="nav-item">
+                            <router-link :to="{ name: 'summary' }" href="#" class="nav-link"
+                                @click="close">Summary</router-link>
+                        </li>
+                    </template>
                 </ul>
                 <ul class="navbar-nav nav-auth ms-auto">
-                    <li class="nav-item">
-                        <router-link :to="{ name: 'login' }" class="btn btn-outline-secondary"
-                            @click="close">Login</router-link>
-                    </li>
-                    <li class="nav-item">
-                        <router-link :to="{ name: 'register' }" class="btn btn-primary"
-                            @click="close">Register</router-link>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="btn btn-outline-secondary" @click="close">Logout</a>
-                    </li>
+                    <template v-if="!store.isLoggedIn">
+                        <li class="nav-item">
+                            <router-link :to="{ name: 'login' }" class="btn btn-outline-secondary"
+                                @click="close">Login</router-link>
+                        </li>
+                        <li class="nav-item">
+                            <router-link :to="{ name: 'register' }" class="btn btn-primary"
+                                @click="close">Register</router-link>
+                        </li>
+                    </template>
+                    <template v-else>
+                        <li class="nav-item">
+                            <a href="#" class="btn btn-outline-secondary" @click.prevent="logout">Logout</a>
+                        </li>
+                    </template>
                 </ul>
             </div>
         </div>
