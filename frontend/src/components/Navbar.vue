@@ -77,7 +77,7 @@ onUnmounted(() => {
                             @click="close">Tasks</router-link>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link" @click="close">Summary</a>
+                        <router-link :to="{ name: 'summary' }" href="#" class="nav-link" @click="close">Summary</router-link>
                     </li>
                 </ul>
                 <ul class="navbar-nav nav-auth ms-auto">
