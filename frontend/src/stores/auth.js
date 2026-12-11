@@ -4,9 +4,10 @@ import { csrfCookie, login, register, logout, getUser } from "../http/auth-api";
 
 export const useAuthStore = defineStore("authStore", () => {
   const user = ref(null);
+  const errors = ref({});
 
   const isLoggedIn = computed(() => !!user.value);
-  
+
   const fetchUser = async () => {
     try {
       const { data } = await getUser();
@@ -15,13 +16,21 @@ export const useAuthStore = defineStore("authStore", () => {
       user.value = null;
     }
   };
-  
+
   const handleLogin = async (credentials) => {
     await csrfCookie();
-    await login(credentials);
-    await fetchUser();
-  };
-  
+
+    try {
+      await login(credentials);
+      await fetchUser();
+      errors.value = {};
+    } catch (error) {
+      if (error.response && error.response.status === 422) {
+        errors.value = error.response.data.errors;
+      }
+    }
+  }
+
   const handleRegister = async (newUser) => {
     await register(newUser);
     await handleLogin({
@@ -29,14 +38,15 @@ export const useAuthStore = defineStore("authStore", () => {
       password: newUser.password,
     });
   };
-  
+
   const handleLogout = async () => {
     await logout();
     user.value = null;
   };
-  
+
   return {
     user,
+    errors,
     isLoggedIn,
     fetchUser,
     handleLogin,
