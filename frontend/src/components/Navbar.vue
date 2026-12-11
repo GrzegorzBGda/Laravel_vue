@@ -108,8 +108,20 @@ onUnmounted(() => {
                         </li>
                     </template>
                     <template v-else>
-                        <li class="nav-item">
-                            <a href="#" class="btn btn-outline-secondary" @click.prevent="logout">Logout</a>
+                        <li class="nav-item user-menu">
+                            <button type="button" class="user-name" aria-haspopup="menu">
+                                <span class="user-name-text">{{ store.user.name }}</span>
+                                <span class="user-caret" aria-hidden="true"></span>
+                            </button>
+                            <div class="user-dropdown" role="menu">
+                                <button type="button" class="user-dropdown-item" role="menuitem" @click="logout">
+                                    Logout
+                                </button>
+                            </div>
+                        </li>
+                        <li class="nav-item user-account">
+                            <span class="user-account-name">{{ store.user.name }}</span>
+                            <button type="button" class="btn btn-outline-secondary" @click="logout">Logout</button>
                         </li>
                     </template>
                 </ul>
@@ -260,6 +272,92 @@ onUnmounted(() => {
     margin-left: 0.5rem;
 }
 
+.user-menu {
+    position: relative;
+}
+
+.user-account {
+    display: none;
+}
+
+.user-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 12rem;
+    margin-left: 0.5rem;
+    padding: 0.4rem 0.75rem;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--app-text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.user-name:hover,
+.user-menu:hover .user-name,
+.user-name:focus-visible {
+    background: var(--app-hover);
+}
+
+.user-name:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+.user-name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.user-caret {
+    flex: none;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-1px) rotate(45deg);
+    opacity: 0.55;
+}
+
+.user-dropdown {
+    display: none;
+    position: absolute;
+    z-index: 40;
+    top: 100%;
+    right: 0;
+    min-width: 9.5rem;
+    padding-top: 0.4rem;
+}
+
+.user-menu:hover .user-dropdown,
+.user-menu:focus-within .user-dropdown {
+    display: block;
+}
+
+.user-dropdown-item {
+    display: flex;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background: var(--app-surface);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    color: var(--app-danger);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: left;
+}
+
+.user-dropdown-item:hover,
+.user-dropdown-item:focus-visible {
+    background: var(--app-danger-soft);
+    outline: 0;
+}
+
 @media (max-width: 991.98px) {
     .app-nav .container {
         position: relative;
@@ -339,6 +437,29 @@ onUnmounted(() => {
         font-size: 0.85rem;
         line-height: 1.3;
         border-radius: 8px;
+    }
+
+    .user-menu {
+        display: none;
+    }
+
+    .user-account {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.35rem;
+    }
+
+    .user-account-name {
+        padding: 0.15rem 0.55rem 0;
+        overflow: hidden;
+        color: var(--app-text);
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.3;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }
 
