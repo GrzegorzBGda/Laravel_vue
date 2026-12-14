@@ -91,7 +91,7 @@ onUnmounted(() => {
                                 @click="close">Tasks</router-link>
                         </li>
                         <li class="nav-item">
-                            <router-link :to="{ name: 'summary' }" href="#" class="nav-link"
+                            <router-link :to="{ name: 'summary' }" class="nav-link" active-class="active"
                                 @click="close">Summary</router-link>
                         </li>
                     </template>
