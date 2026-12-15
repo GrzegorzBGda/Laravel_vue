@@ -1,11 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Api\V1;
 
+use App\Models\Task;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
-use App\Models\Task;
-use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
@@ -14,14 +14,7 @@ class TaskController extends Controller
      */
     public function index()
     {
-        Gate::authorize('viewAny', Task::class);
-
-        return request()->user()
-            ->tasks()
-            ->handleSort(request()->query('sort_by') ?? 'time')
-            ->with('priority')
-            ->get()
-            ->toResourceCollection();
+        return Task::query()->orderByDesc('id')->get()->toResourceCollection();
     }
 
     /**
@@ -29,13 +22,7 @@ class TaskController extends Controller
      */
     public function store(StoreTaskRequest $request)
     {
-
-        Gate::authorize('create', Task::class);
-
-        $task = Task::create($request->validated())->toResource();
-        $task->load('priority');
-
-        return $task->toResource();
+        return Task::create($request->validated())->toResource();
     }
 
     /**
@@ -43,9 +30,6 @@ class TaskController extends Controller
      */
     public function show(Task $task)
     {
-        Gate::authorize('view', $task);
-
-        $task->load('priority');
         return $task->toResource();
     }
 
@@ -54,11 +38,8 @@ class TaskController extends Controller
      */
     public function update(UpdateTaskRequest $request, Task $task)
     {
-        Gate::authorize('update', $task);
-
         $task->update($request->validated());
-        $task->load('priority');
-
+        
         return $task->toResource();
     }
 
@@ -67,8 +48,6 @@ class TaskController extends Controller
      */
     public function destroy(Task $task)
     {
-        Gate::authorize('delete', $task);
-     
         $task->delete();
 
         return response()->noContent();
