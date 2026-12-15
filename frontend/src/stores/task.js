@@ -4,30 +4,38 @@ import { allTasks, createTask, updateTask, completeTask, removeTask } from '@/ht
 
 export const useTaskStore = defineStore("taskStore", () => {
     const tasks = ref([]);
+    const sortBy = ref('time');
+    const sortDir = ref('desc');
+
+    // An older response must not overwrite a newer one when the sort changes quickly.
+    let lastRequest = 0;
 
     const uncompletedTasks = computed(() => tasks.value.filter(task => !task.is_completed));
     const completedTasks = computed(() => tasks.value.filter(task => task.is_completed));
 
-    const fetchAllTasks = async () => {
-        const { data } = await allTasks();
+    const fetchAllTasks = async (sort = sortBy.value, dir = sortDir.value) => {
+        const request = ++lastRequest;
+        sortBy.value = sort;
+        sortDir.value = dir;
+
+        const { data } = await allTasks(sort, dir);
+
+        if (request !== lastRequest) return;
         tasks.value = data.data;
     }
 
     const handleAddedTask = async (newTask) => {
-        const { data: createdTask } = await createTask(newTask);
-        tasks.value.unshift(createdTask.data);
+        await createTask(newTask);
+        await fetchAllTasks();
     };
 
     const handleUpdatedTask = async (task) => {
-        const { data: updatedTask } = await updateTask(task.id, {
+        await updateTask(task.id, {
             name: task.name,
             priority_id: task.priority_id ?? null,
         });
 
-        const currentTask = tasks.value.find(item => item.id === task.id);
-        currentTask.name = updatedTask.data.name;
-        currentTask.priority = updatedTask.data.priority;
-        currentTask.updated_at = updatedTask.data.updated_at;
+        await fetchAllTasks();
     };
 
 const handleCompletedTask = async (task) => {

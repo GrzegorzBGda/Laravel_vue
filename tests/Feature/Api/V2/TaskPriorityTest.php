@@ -114,11 +114,8 @@ class TaskPriorityTest extends TestCase
 
         $response->assertOk();
 
-        $priorities = collect($response->json('data'))
-            ->pluck('priority.name')
-            ->filter()
-            ->values();
+        $priorities = collect($response->json('data'))->pluck('priority.name');
 
-        $this->assertEquals(['high', 'medium', 'low'], $priorities->toArray());
+        $this->assertEquals(['high', 'medium', 'low', null], $priorities->all());
     }
 }

@@ -27,18 +27,27 @@ class Task extends Model
         return $this->belongsTo(Priority::class);
     }
 
-    public function scopeHandleSort(Builder $query, string $column)
+    public function scopeHandleSort(Builder $query, ?string $column = null, ?string $direction = null)
     {
+        $column = in_array($column, ['name', 'time', 'priority'], true) ? $column : 'time';
+
+        $direction = is_string($direction) ? strtolower($direction) : '';
+        if (! in_array($direction, ['asc', 'desc'], true)) {
+            $direction = $column === 'time' ? 'desc' : 'asc';
+        }
+
         $query
-            ->when($column === 'name', function ($query) {
-                $query->orderBy('name');
+            ->when($column === 'name', function ($query) use ($direction) {
+                $query->orderBy('name', $direction);
             })
-            ->when($column === 'time', function ($query) {
-                $query->latest();
+            ->when($column === 'time', function ($query) use ($direction) {
+                $query->orderBy('created_at', $direction);
             })
-            ->when($column === 'priority', function ($query) {
-                $query->orderByRaw('CASE WHEN priority_id IS NULL THEN 1 ELSE 0 END,
-    priority_id ASC');
+            ->when($column === 'priority', function ($query) use ($direction) {
+                $priorityOrder = $direction === 'desc' ? 'DESC' : 'ASC';
+                $query->orderByRaw(
+                    "CASE WHEN priority_id IS NULL THEN 1 ELSE 0 END, priority_id {$priorityOrder}"
+                );
             });
     }
 }

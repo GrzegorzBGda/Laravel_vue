@@ -20,7 +20,10 @@ class TaskController extends Controller
 
         return request()->user()
             ->tasks()
-            ->handleSort(request()->query('sort_by') ?? 'time')
+            ->handleSort(
+                request()->query('sort_by') ?? 'time',
+                request()->query('sort_dir')
+            )
             ->with('priority')
             ->get()
             ->toResourceCollection();
