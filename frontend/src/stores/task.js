@@ -19,14 +19,16 @@ export const useTaskStore = defineStore("taskStore", () => {
     };
 
     const handleUpdatedTask = async (task) => {
-    const { data: updatedTask } = await updateTask(task.id, {
-        name: task.name,
-    });
+        const { data: updatedTask } = await updateTask(task.id, {
+            name: task.name,
+            priority_id: task.priority_id ?? null,
+        });
 
-    const currentTask = tasks.value.find(item => item.id === task.id);
-    currentTask.name = updatedTask.data.name;
-    currentTask.updated_at = updatedTask.data.updated_at;
-}
+        const currentTask = tasks.value.find(item => item.id === task.id);
+        currentTask.name = updatedTask.data.name;
+        currentTask.priority = updatedTask.data.priority;
+        currentTask.updated_at = updatedTask.data.updated_at;
+    };
 
 const handleCompletedTask = async (task) => {
     const { data: updatedTask } = await completeTask(task.id, {
