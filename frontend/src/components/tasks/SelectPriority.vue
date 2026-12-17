@@ -5,13 +5,13 @@
                 tag="button"
                 type="button"
                 class="btn btn-sm btn-light"
-                :class="toggleClass"
+                :class="[toggleClass, { 'is-icon-only': iconOnly }]"
                 :aria-label="selectedPriority?.description ?? 'Priority'"
                 @click="toggle"
             >
                 <span class="priority-current">
-                    <IconFlag class="priority-flag" :class="selectedPriority?.color" />
-                    <span class="priority-label">{{ selectedPriority?.description ?? 'Priority' }}</span>
+                    <IconFlag class="priority-flag" :class="selectedPriority?.color ?? (iconOnly ? 'text-secondary' : '')" />
+                    <span v-if="!iconOnly" class="priority-label">{{ selectedPriority?.description ?? 'Priority' }}</span>
                 </span>
             </DropdownTrigger>
         </template>
@@ -42,6 +42,10 @@ const props = defineProps({
     selected: {
         type: [String, Number],
         default: null,
+    },
+    iconOnly: {
+        type: Boolean,
+        default: false,
     },
 });
 
@@ -90,5 +94,23 @@ onMounted(() => {
     gap: 0.5rem;
     max-width: 100%;
     white-space: nowrap;
+}
+
+:deep(.btn.is-icon-only) {
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+}
+
+:deep(.btn.is-icon-only::after) {
+    display: none;
+    margin: 0;
+    content: none;
+    border: 0;
+}
+
+:deep(.btn.is-icon-only .priority-flag) {
+    margin-right: 0;
 }
 </style>

@@ -136,7 +136,7 @@ body {
 .task-add .form-control {
     height: 3.25rem;
     padding-left: 2.75rem;
-    padding-right: 24rem;
+    padding-right: 11.5rem;
     font-size: 1rem;
     border-radius: var(--app-radius);
     box-shadow: var(--app-shadow);
@@ -200,6 +200,52 @@ body {
     outline: none;
     border-color: var(--app-accent);
     box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+.task-add .task-due-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin: 0;
+    color: var(--app-muted);
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.task-add .task-due-picker.has-date {
+    color: var(--app-accent);
+    border-color: var(--app-accent);
+}
+
+.task-add .task-due-picker:focus-within {
+    border-color: var(--app-accent);
+    box-shadow: 0 0 0 3px var(--app-accent-ring);
+}
+
+.task-add .task-due-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.task-add .task-due-input:focus {
+    border: 0;
+    box-shadow: none;
+}
+
+.task-add .task-due-icon {
+    pointer-events: none;
 }
 
 .task-due.is-overdue {
