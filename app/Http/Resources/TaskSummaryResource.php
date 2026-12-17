@@ -14,9 +14,10 @@ class TaskSummaryResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'         => $this->id,
-            'created_at' => $this->created_at->format('d M'),
-            'name'       => $this->name,
+            'id'       => $this->id,
+            'name'     => $this->name,
+            'due_date' => $this->due_date,
+            'priority' => PriorityResource::make($this->whenLoaded('priority')),
         ];
     }
 }

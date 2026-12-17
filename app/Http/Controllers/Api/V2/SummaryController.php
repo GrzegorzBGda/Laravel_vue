@@ -9,7 +9,9 @@ class SummaryController extends Controller
 {
     public function __invoke(Request $request)
     {
-        $tasks = $request->user()->tasksSummary($request->period);
+        $dueDate = $request->query('due_date');
+
+        $tasks = $request->user()->tasksSummary(is_string($dueDate) ? $dueDate : null);
 
         return $tasks->mapToGroups(function ($item) {
             return [

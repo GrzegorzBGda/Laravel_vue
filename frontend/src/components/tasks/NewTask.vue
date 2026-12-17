@@ -11,6 +11,8 @@
                 @keydown.enter="addNewTask" />
             <div class="task-add-aside">
                 <kbd class="task-add-hint" aria-hidden="true">Enter</kbd>
+                <input type="date" class="task-due-input" aria-label="Due date" title="Due date"
+                    v-model="newTask.due_date" />
                 <div class="select-priority">
                     <SelectPriority v-model:selected="newTask.priority_id" />
                 </div>
@@ -31,13 +33,15 @@ const newTask = reactive({
     name: '',
     is_completed: false,
     priority_id: null,
+    due_date: '',
 });
 
 const addNewTask = async (event) => {
     if (event.target.value.trim()) {
         newTask.name = event.target.value;
         event.target.value = '';
-        await handleAddedTask(newTask);
+        await handleAddedTask({ ...newTask, due_date: newTask.due_date || null });
+        newTask.due_date = '';
     }
 };
 

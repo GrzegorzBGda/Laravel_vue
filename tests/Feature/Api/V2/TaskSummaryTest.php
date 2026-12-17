@@ -1,109 +1,137 @@
 <?php
 namespace Tests\Feature\Api\V2;
 
+use App\Models\Priority;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class TaskSummaryTest extends TestCase
 {
-
     use RefreshDatabase;
-    /**
-     * A basic feature test example.
-     */
+
     private function createTask(User $user, array $overrides = [])
     {
         return Task::factory()->create(array_merge([
-            'user_id'    => $user->id,
-            'created_at' => now(),
+            'user_id' => $user->id,
         ], $overrides));
     }
 
-    public function test_it_returns_tasks_created_today()
+    private function summaryNames(TestResponse $response): array
     {
-        $user = User::factory()->create();
+        $json = $response->json();
 
-        // Task created today -> should appear
-        $this->createTask($user, ['created_at' => now(), 'name' => 'Today Task']);
+        if (! is_array($json) || array_is_list($json)) {
+            return [];
+        }
 
-        // Task from yesterday -> should NOT appear
-        $this->createTask($user, ['created_at' => now()->subDay(), 'name' => 'Old Task']);
-
-        $response = $this->actingAs($user)->getJson('/api/v2/summaries?period=today');
-
-        $response->assertOk();
-        $response->assertJsonFragment(['name' => 'Today Task']);
-        $response->assertJsonMissing(['name' => 'Old Task']);
+        return collect($json['uncompleted'] ?? [])
+            ->merge($json['completed'] ?? [])
+            ->pluck('name')
+            ->all();
     }
 
-    public function test_it_returns_tasks_created_last_week()
+    public function test_it_returns_all_tasks_without_a_due_date_filter(): void
     {
         $user = User::factory()->create();
 
-        // Task inside last week’s range -> should appear
-        $this->createTask($user, [
-            'created_at' => now()->subWeek()->startOfWeek()->addDay(),
-            'name'       => 'Last Week Task',
-        ]);
+        $this->createTask($user, ['name' => 'Overdue Task', 'due_date' => now()->subDay()]);
+        $this->createTask($user, ['name' => 'Future Task', 'due_date' => now()->addWeek()]);
+        $this->createTask($user, ['name' => 'Undated Task', 'due_date' => null]);
 
-        // Task from this week -> should NOT appear
-        $this->createTask($user, [
-            'created_at' => now()->startOfWeek()->addDay(),
-            'name'       => 'This Week Task',
-        ]);
-
-        $response = $this->actingAs($user)->getJson('/api/v2/summaries?period=last-week');
+        $response = $this->actingAs($user)->getJson('/api/v2/summaries');
 
         $response->assertOk();
-        $response->assertJsonFragment(['name' => 'Last Week Task']);
-        $response->assertJsonMissing(['name' => 'This Week Task']);
+        $this->assertEqualsCanonicalizing(
+            ['Overdue Task', 'Future Task', 'Undated Task'],
+            $this->summaryNames($response)
+        );
     }
 
-    public function test_it_returns_tasks_from_this_month()
+    public function test_it_filters_tasks_due_today_like_the_task_list(): void
     {
         $user = User::factory()->create();
 
-        // Task from current month -> should appear
-        $this->createTask($user, [
-            'created_at' => now()->startOfMonth()->addDays(5),
-            'name'       => 'Monthly Task',
-        ]);
+        $this->createTask($user, ['name' => 'Today Task', 'due_date' => now()]);
+        $this->createTask($user, ['name' => 'Undated Task', 'due_date' => null]);
+        $this->createTask($user, ['name' => 'Tomorrow Task', 'due_date' => now()->addDay()]);
 
-        // Task from last month -> should NOT appear
-        $this->createTask($user, [
-            'created_at' => now()->startOfMonth()->subMonth(),
-            'name'       => 'Old Monthly Task',
-        ]);
-
-        $response = $this->actingAs($user)->getJson('/api/v2/summaries?period=this-month');
+        $response = $this->actingAs($user)->getJson('/api/v2/summaries?due_date=today');
 
         $response->assertOk();
-        $response->assertJsonFragment(['name' => 'Monthly Task']);
-        $response->assertJsonMissing(['name' => 'Old Monthly Task']);
+        $this->assertEqualsCanonicalizing(
+            ['Today Task', 'Undated Task'],
+            $this->summaryNames($response)
+        );
     }
 
-    public function test_it_uses_this_week_as_default_period_if_none_provided()
+    public function test_it_filters_overdue_tasks(): void
     {
         $user = User::factory()->create();
 
-        // Task from this week -> should appear
-        $this->createTask($user, [
-            'created_at' => now()->startOfWeek()->addDay(),
-            'name'       => 'This Week Task',
-        ]);
+        $this->createTask($user, ['name' => 'Overdue Task', 'due_date' => now()->subDay()]);
+        $this->createTask($user, ['name' => 'Today Task', 'due_date' => now()]);
+        $this->createTask($user, ['name' => 'Undated Task', 'due_date' => null]);
 
-        // Task from two weeks ago -> should NOT appear
+        $response = $this->actingAs($user)->getJson('/api/v2/summaries?due_date=overdue');
+
+        $response->assertOk();
+        $this->assertEqualsCanonicalizing(['Overdue Task'], $this->summaryNames($response));
+    }
+
+    public function test_it_filters_tasks_due_in_the_next_three_days(): void
+    {
+        $user = User::factory()->create();
+
+        $this->createTask($user, ['name' => 'Soon Task', 'due_date' => now()->addDays(2)]);
+        $this->createTask($user, ['name' => 'Later Task', 'due_date' => now()->addDays(4)]);
+        $this->createTask($user, ['name' => 'Undated Task', 'due_date' => null]);
+
+        $response = $this->actingAs($user)->getJson('/api/v2/summaries?due_date=next3d');
+
+        $response->assertOk();
+        $this->assertEqualsCanonicalizing(['Soon Task'], $this->summaryNames($response));
+    }
+
+    public function test_it_filters_tasks_due_in_the_next_week(): void
+    {
+        $user = User::factory()->create();
+
+        $this->createTask($user, ['name' => 'This Week Task', 'due_date' => now()->addDays(5)]);
+        $this->createTask($user, ['name' => 'Later Task', 'due_date' => now()->addDays(8)->startOfDay()]);
+        $this->createTask($user, ['name' => 'Undated Task', 'due_date' => null]);
+
+        $response = $this->actingAs($user)->getJson('/api/v2/summaries?due_date=nextweek');
+
+        $response->assertOk();
+        $this->assertEqualsCanonicalizing(['This Week Task'], $this->summaryNames($response));
+    }
+
+    public function test_summary_includes_due_date_and_priority_instead_of_created_at(): void
+    {
+        $user = User::factory()->create();
+        $priority = Priority::whereName('high')->first();
+        $dueDate = now()->addDay()->startOfSecond();
+
         $this->createTask($user, [
-            'created_at' => now()->subWeeks(2),
-            'name'       => 'Very Old Task',
+            'name'         => 'Dated Task',
+            'is_completed' => false,
+            'priority_id'  => $priority->id,
+            'due_date'     => $dueDate,
         ]);
 
         $response = $this->actingAs($user)->getJson('/api/v2/summaries');
 
         $response->assertOk();
-        $response->assertJsonFragment(['name' => 'This Week Task']);
-        $response->assertJsonMissing(['name' => 'Very Old Task']);
+
+        $task = collect($response->json('uncompleted'))->firstWhere('name', 'Dated Task');
+
+        $this->assertNotNull($task);
+        $this->assertSame($dueDate->toJSON(), $task['due_date']);
+        $this->assertSame($priority->id, $task['priority']['id']);
+        $this->assertSame('high', $task['priority']['name']);
+        $this->assertArrayNotHasKey('created_at', $task);
     }
 }

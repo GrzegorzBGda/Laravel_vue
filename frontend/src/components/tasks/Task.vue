@@ -19,13 +19,18 @@
                     @keyup.enter="updatedTask"
                     v-model="editingTask"
                 />
+                <input type="date" class="task-due-input" aria-label="Due date" title="Due date"
+                    v-model="editingDueDate" @change="saveTask" @keyup.esc="undo" />
                 <SelectPriority :selected="editingPriority" @update:selected="changePriority" />
             </div>
             <span v-else class="task-title" :class="completedClass" @dblclick="beginEdit"
                 title="Double click the text to edit or remove">
                 {{ task.name }}
             </span>
-            <span v-if="!isEdit" class="task-date">{{ task.updated_at }}</span>
+            <span v-if="!isEdit && dueDateLabel" class="task-date task-due" :class="{ 'is-overdue': isOverdue }"
+                title="Due date">
+                {{ dueDateLabel }}
+            </span>
         </div>
 
         <TaskActions 
@@ -54,6 +59,11 @@ const emit = defineEmits(['updated', 'completed', 'removed']);
 const isEdit = ref(false);
 const editingTask = ref(props.task.name);
 const editingPriority = ref(props.task.priority?.id ?? null);
+const editingDueDate = ref(toDateInput(props.task.due_date));
+
+function toDateInput(value) {
+    return value ? value.slice(0, 10) : '';
+}
 
 const priorityStore = usePriorityStore();
 
@@ -68,6 +78,27 @@ const checkboxLabel = computed(() => {
         : "Mark task as completed";
 });
 
+const dueDateLabel = computed(() => {
+    const value = toDateInput(props.task.due_date);
+    if (!value) return '';
+
+    const [year, month, day] = value.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+});
+
+const isOverdue = computed(() => {
+    const value = toDateInput(props.task.due_date);
+    if (!value || props.task.is_completed) return false;
+
+    const today = new Date();
+    const todayValue = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, '0'),
+        String(today.getDate()).padStart(2, '0'),
+    ].join('-');
+    return value < todayValue;
+});
+
 const vFocus = {
     mounted: (el) => el.focus()
 };
@@ -75,6 +106,7 @@ const vFocus = {
 const beginEdit = () => {
     editingTask.value = props.task.name;
     editingPriority.value = props.task.priority?.id ?? null;
+    editingDueDate.value = toDateInput(props.task.due_date);
     isEdit.value = true;
 };
 
@@ -83,6 +115,7 @@ const saveTask = () => {
         ...props.task,
         name: editingTask.value,
         priority_id: editingPriority.value,
+        due_date: editingDueDate.value || null,
     });
 };
 
@@ -112,6 +145,7 @@ const undo = () => {
     isEdit.value = false;
     editingTask.value = props.task.name;
     editingPriority.value = props.task.priority?.id ?? null;
+    editingDueDate.value = toDateInput(props.task.due_date);
 };
 </script>
 
@@ -141,7 +175,8 @@ const undo = () => {
     min-width: 0;
 }
 
-.task-edit :deep(.dropdown) {
+.task-edit :deep(.dropdown),
+.task-edit .task-due-input {
     flex: none;
 }
 

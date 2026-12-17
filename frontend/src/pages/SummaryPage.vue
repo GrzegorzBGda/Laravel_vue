@@ -3,20 +3,11 @@
         <div class="container">
             <div class="page-inner">
                 <header class="summary-header">
-                    <div class="summary-heading">
-                        <h1 class="page-title">Summary</h1>
-                        <div class="period-filter">
-                            <label class="period-label" for="summary-period">Period</label>
-                            <select id="summary-period" class="form-select period-select" :value="period"
-                                @change="setPeriod($event.target.value)">
-                                <option v-for="item in periods" :key="item.value" :value="item.value">
-                                    {{ item.label }}
-                                </option>
-                            </select>
-                        </div>
-                    </div>
-                    <p class="summary-subtitle">Tasks created {{ currentPeriod.phrase }}</p>
+                    <h1 class="page-title">Summary</h1>
+                    <p class="summary-subtitle">{{ subtitle }}</p>
                 </header>
+
+                <FilterTasks class="summary-filter" />
 
                 <!-- Loading -->
                 <div v-if="loading && !hasLoaded" class="summary-state" role="status" aria-live="polite">
@@ -35,8 +26,12 @@
                     <div :class="{ 'is-refreshing': loading }" :aria-busy="loading ? 'true' : 'false'">
                         <!-- Empty -->
                         <div v-if="totalCount === 0" class="summary-state">
-                            <p class="summary-state-title">No tasks {{ currentPeriod.phrase }}</p>
-                            <p class="summary-state-text">Try a different period, or add a task to get started.</p>
+                            <p class="summary-state-title">{{ emptyTitle }}</p>
+                            <p v-if="!dueDate" class="summary-state-text">Add a task to get started.</p>
+                            <button v-if="dueDate" type="button" class="btn btn-outline-secondary btn-sm"
+                                @click="clearDueFilter">
+                                Show all tasks
+                            </button>
                             <router-link :to="{ name: 'tasks' }" class="btn btn-primary btn-sm">Go to tasks</router-link>
                         </div>
 
@@ -57,56 +52,48 @@ import { useRoute, useRouter } from "vue-router";
 import { storeToRefs } from "pinia";
 import { useSummaryStore } from "@/stores/summary";
 import Summaries from "@/components/summaries/Summaries.vue";
+import FilterTasks from "@/components/tasks/FilterTasks.vue";
 
-const periods = [
-    { value: "today", label: "Today", phrase: "today" },
-    { value: "yesterday", label: "Yesterday", phrase: "yesterday" },
-    { value: "this-week", label: "This week", phrase: "this week" },
-    { value: "last-week", label: "Last week", phrase: "last week" },
-    { value: "this-month", label: "This month", phrase: "this month" },
-    { value: "last-month", label: "Last month", phrase: "last month" },
-];
-const defaultPeriod = "this-week";
+const filters = {
+    today: { subtitle: "Due today", empty: "Nothing due today." },
+    next3d: { subtitle: "Due in the next 3 days", empty: "Nothing due in the next 3 days." },
+    nextweek: { subtitle: "Due next week", empty: "Nothing due next week." },
+    overdue: { subtitle: "Overdue tasks", empty: "No overdue tasks. Nice work!" },
+};
 
 const route = useRoute();
 const router = useRouter();
 const store = useSummaryStore();
 const { loading, error, uncompletedTasks, completedTasks, totalCount } = storeToRefs(store);
 
-// The selected period lives in the URL (?period=...), so it survives a refresh
-// and the back button.
-const period = computed(() => {
-    const value = route.query.period;
-    return periods.some(item => item.value === value) ? value : defaultPeriod;
+// The selected filter lives in the URL (?due_date=...), the same param as the task list.
+const dueDate = computed(() => {
+    const value = route.query.due_date;
+    return typeof value === "string" && Object.hasOwn(filters, value) ? value : null;
 });
-const currentPeriod = computed(() => periods.find(item => item.value === period.value));
+
+const subtitle = computed(() => (dueDate.value ? filters[dueDate.value].subtitle : "All tasks"));
+const emptyTitle = computed(() => (dueDate.value ? filters[dueDate.value].empty : "No tasks yet"));
 
 const hasLoaded = ref(false);
 
-const load = async () => {
-    await store.fetchTaskSummary(period.value);
+const load = async (due = dueDate.value) => {
+    await store.fetchTaskSummary(due);
     hasLoaded.value = true;
 };
 
-const setPeriod = (value) => {
-    if (value === period.value) return;
-    router.replace({ query: { ...route.query, period: value } });
+const clearDueFilter = () => {
+    const query = { ...route.query };
+    delete query.due_date;
+    router.replace({ query });
 };
 
-watch(period, load, { immediate: true });
+watch(dueDate, load, { immediate: true });
 </script>
 
 <style scoped>
 .summary-header {
-    margin-bottom: 1.25rem;
-}
-
-.summary-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
 }
 
 .summary-header .page-title {
@@ -119,40 +106,8 @@ watch(period, load, { immediate: true });
     font-size: 0.9375rem;
 }
 
-/* Period filter */
-
-.period-filter {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 0.5rem;
-    margin-left: auto;
-}
-
-.period-label {
-    margin: 0;
-    color: var(--app-muted);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.period-select {
-    width: auto;
-    min-width: 9.5rem;
-    min-height: 2.25rem;
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
-    color: var(--app-text);
-    font-weight: 500;
-    background-color: var(--app-surface);
-    border-color: var(--app-border-strong);
-    border-radius: var(--app-radius-sm);
-}
-
-.period-select:focus {
-    border-color: var(--app-accent);
-    box-shadow: 0 0 0 3px var(--app-accent-ring);
+.summary-filter {
+    margin-bottom: 1.25rem;
 }
 
 /* States */

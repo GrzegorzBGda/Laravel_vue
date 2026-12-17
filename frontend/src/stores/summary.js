@@ -8,20 +8,20 @@ export const useSummaryStore = defineStore("summaryStore", () => {
     const error = ref(false);
 
     // Guards against an older, slower response overwriting a newer one
-    // when the user switches periods quickly.
+    // when the user switches filters quickly.
     let lastRequest = 0;
 
     const uncompletedTasks = computed(() => summaries.value.uncompleted ?? []);
     const completedTasks = computed(() => summaries.value.completed ?? []);
     const totalCount = computed(() => uncompletedTasks.value.length + completedTasks.value.length);
 
-    const fetchTaskSummary = async (period) => {
+    const fetchTaskSummary = async (dueDate = null) => {
         const request = ++lastRequest;
         loading.value = true;
         error.value = false;
 
         try {
-            const { data } = await taskSummary(period);
+            const { data } = await taskSummary(dueDate);
 
             if (request !== lastRequest) return;
             // The API returns [] when there are no tasks, an object otherwise.

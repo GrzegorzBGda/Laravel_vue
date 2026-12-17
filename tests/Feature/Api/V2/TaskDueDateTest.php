@@ -107,6 +107,59 @@ class TaskDueDateTest extends TestCase
             ->assertJsonCount(1, 'data');
     }
 
+    public function test_today_filter_does_not_include_another_users_tasks(): void
+    {
+        $other = User::factory()->create();
+
+        Task::factory()->for($this->user)->withDueDate(now())->create();
+        Task::factory()->for($this->user)->create();
+        Task::factory()->for($other)->create();
+
+        $this->getJson('/api/v2/tasks?due_date=today')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+    }
+
+    public function test_it_can_filter_tasks_due_in_the_next_three_days(): void
+    {
+        $included = [
+            Task::factory()->for($this->user)->withDueDate(now()->startOfDay())->create(),
+            Task::factory()->for($this->user)->withDueDate(now()->addDays(3)->setTime(12, 0))->create(),
+        ];
+
+        Task::factory()->for($this->user)->withDueDate(now()->subDay())->create();
+        Task::factory()->for($this->user)->withDueDate(now()->addDays(4)->startOfDay())->create();
+        Task::factory()->for($this->user)->create();
+
+        $response = $this->getJson('/api/v2/tasks?due_date=next3d');
+
+        $response->assertOk();
+        $this->assertEqualsCanonicalizing(
+            collect($included)->pluck('id')->all(),
+            collect($response->json('data'))->pluck('id')->all()
+        );
+    }
+
+    public function test_it_can_filter_tasks_due_in_the_next_week(): void
+    {
+        $included = [
+            Task::factory()->for($this->user)->withDueDate(now())->create(),
+            Task::factory()->for($this->user)->withDueDate(now()->addWeek()->setTime(12, 0))->create(),
+        ];
+
+        Task::factory()->for($this->user)->withDueDate(now()->subDay())->create();
+        Task::factory()->for($this->user)->withDueDate(now()->addDays(8)->startOfDay())->create();
+        Task::factory()->for($this->user)->create();
+
+        $response = $this->getJson('/api/v2/tasks?due_date=nextweek');
+
+        $response->assertOk();
+        $this->assertEqualsCanonicalizing(
+            collect($included)->pluck('id')->all(),
+            collect($response->json('data'))->pluck('id')->all()
+        );
+    }
+
     public function test_it_returns_all_tasks_without_due_date_filter()
     {
         // Overdue task

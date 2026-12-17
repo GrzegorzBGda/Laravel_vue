@@ -37,19 +37,11 @@ class User extends Authenticatable
         return $this->hasMany(Task::class);
     }
 
-    public function tasksSummary(?string $period = null): Collection
+    public function tasksSummary(?string $dueDate = null): Collection
     {
-        [$start, $end] = match ($period) {
-            'today'     => [now()->startOfDay(), now()->endOfDay()],
-            'yesterday' => [now()->subDay()->startOfDay(), now()->subDay()->endOfDay()],
-            'lastweek', 'last-week'   => [now()->subWeek()->startOfWeek(), now()->subWeek()->endOfWeek()],
-            'thismonth', 'this-month' => [now()->startOfMonth(), now()->endOfMonth()],
-            'lastmonth', 'last-month' => [now()->startOfMonth()->subMonthsNoOverflow(), now()->subMonthsNoOverflow()->endOfMonth()],
-            default     => [now()->startOfWeek(), now()->endOfWeek()],
-        };
-
         return $this->tasks()
-            ->whereBetween('created_at', [$start, $end])
+            ->with('priority')
+            ->handleFilter($dueDate)
             ->latest()
             ->get();
     }

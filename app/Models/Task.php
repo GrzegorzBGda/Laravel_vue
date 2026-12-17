@@ -63,8 +63,10 @@ class Task extends Model
                 $from = now()->startOfDay();
                 $to   = $from->copy()->endOfDay();
 
-                $query->whereBetween('due_date', [$from, $to])
-                    ->orWhereNull('due_date');
+                $query->where(function ($query) use ($from, $to) {
+                    $query->whereBetween('due_date', [$from, $to])
+                        ->orWhereNull('due_date');
+                });
             })
             ->when($dueDate === 'next3d', function ($query) {
                 $from = now()->startOfDay();
